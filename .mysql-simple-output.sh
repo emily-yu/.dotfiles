@@ -1,8 +1,8 @@
-# login yourpassword
+# login
+# Always prompts for password securely (never pass passwords as CLI arguments).
 function login() {
-	cd
-	cd /usr/local/mysql/bin
-	./mysql -u root -p$1
+	cd /usr/local/mysql/bin || return 1
+	./mysql -u root -p
 }
 
 # output eyu_assignment1 WITHOUT EXTENSION
