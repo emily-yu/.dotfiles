@@ -32,4 +32,4 @@ alias grc="git rebase --continue"
 alias grs="git rebase --skip"
 
 alias python="python3"
-alias pipi="python3 -m pip install "$@" --user" 
+pipi() { python3 -m pip install "$@" --user; }

@@ -1,8 +1,17 @@
 # login yourpassword
 function login() {
-	cd
-	cd /usr/local/mysql/bin
-	./mysql -u root -p$1
+	local mysql_bin="/usr/local/mysql/bin/mysql"
+
+	if [ ! -x "$mysql_bin" ]; then
+		echo "Error: MySQL binary not found at $mysql_bin" >&2
+		return 1
+	fi
+
+	if [ -z "$1" ]; then
+		"$mysql_bin" -u root -p
+	else
+		"$mysql_bin" -u root -p"$1"
+	fi
 }
 
 # output eyu_assignment1 WITHOUT EXTENSION

@@ -1,45 +1,59 @@
 function cleanfile() {
-	echo "-- Function Executed --"
+	if [ -z "$1" ]; then
+		echo "Error: usage: cleanfile filename" >&2
+		return 1
+	fi
 
-	# get extension of file retrieved
-	fullfile=$1
-	filename="${fullfile##*/}"
+	local fullfile="$1"
+	local filename="${fullfile##*/}"
+
+	if [ ! -f "$fullfile" ]; then
+		echo "Error: file '$fullfile' not found" >&2
+		return 1
+	fi
+
+	local extension
 	extension=$([[ "$filename" = *.* ]] && echo ".${filename##*.}" || echo '')
-	echo $extension
 
-	# checking what type of file it is
-	# Swift, Python, Javascript, Bash, Java, Objective C
-	echo $filename
+	if [ -z "$extension" ]; then
+		echo "Error: file has no extension, cannot determine language" >&2
+		return 1
+	fi
+
+	echo "Processing $filename ($extension)"
+
 	case "$extension" in
-    .txt|.pdf )
-        echo "text or pdf file, no debugging lines to delete" 
-        ;; # breakpoint for bash
-	.swift|.py ) # works
-		echo "swift file or python file"
-		sed -i '' '/print(/d' ./$filename
-		echo "deleted"
+	.txt|.pdf )
+		echo "text or pdf file, no debugging lines to delete"
+		return 0
 		;;
-	.js ) # works
+	.swift|.py )
+		echo "swift or python file"
+		sed -i '' '/print(/d' "$fullfile" || { echo "Error: sed failed on '$fullfile'" >&2; return 1; }
+		;;
+	.js )
 		echo "javascript file"
-		sed -i '' '/console.log(/d' ./$filename
-		echo "deleted"
+		sed -i '' '/console.log(/d' "$fullfile" || { echo "Error: sed failed on '$fullfile'" >&2; return 1; }
 		;;
-	.sh ) # works
+	.sh )
 		echo "terminal script"
-		sed -i '' '/echo/d' ./$filename
-		echo "deleted"
+		sed -i '' '/echo/d' "$fullfile" || { echo "Error: sed failed on '$fullfile'" >&2; return 1; }
 		;;
-	.java ) # works
+	.java )
 		echo "java file"
-		sed -i '' '/System.out.print/d' ./$filename
-		echo "deleted"
+		sed -i '' '/System.out.print/d' "$fullfile" || { echo "Error: sed failed on '$fullfile'" >&2; return 1; }
 		;;
-	.h|.m ) # untested
+	.h|.m )
 		echo "objective c file"
-		sed -i '' '/NSLog(@/d' ./$filename
-		sed -i '' '/NSString */d' ./$filename
-		sed -i '' '/printf(/d' ./$filename
-		echo "deleted"
+		sed -i '' '/NSLog(@/d' "$fullfile" || { echo "Error: sed failed on '$fullfile'" >&2; return 1; }
+		sed -i '' '/NSString */d' "$fullfile" || { echo "Error: sed failed on '$fullfile'" >&2; return 1; }
+		sed -i '' '/printf(/d' "$fullfile" || { echo "Error: sed failed on '$fullfile'" >&2; return 1; }
+		;;
+	* )
+		echo "Error: unsupported file extension '$extension'" >&2
+		return 1
+		;;
 	esac
-		echo "exiting case statement"
+
+	echo "Cleaned debug statements from $filename"
 }
